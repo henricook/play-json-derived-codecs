@@ -3,7 +3,7 @@ import sbtcrossproject.CrossPlugin.autoImport.{CrossType, crossProject}
 
 ThisBuild / organization := "org.julienrf"
 
-ThisBuild / scalaVersion := "3.3.3"
+ThisBuild / scalaVersion := "3.5.2"
 
 ThisBuild / crossScalaVersions := Seq(scalaVersion.value, "2.13.15", "2.12.20")
 
@@ -55,20 +55,39 @@ val library =
         }
       },
       scalacOptions ++= {
-        Seq(
+        val commonOptions = Seq(
           "-deprecation",
           "-encoding", "UTF-8",
           "-feature",
-          "-unchecked",
-          "-Ywarn-dead-code",
-          "-Ywarn-numeric-widen",
-          "-Ywarn-value-discard",
-          "-Xlint"
-        ) ++
-        (CrossVersion.partialVersion(scalaVersion.value) match {
-          case Some((2, n)) if n >= 13 => Seq("-Xsource:3")
-          case _ => Seq("-Yno-adapted-args", "-Ywarn-unused-import", "-Xfuture")
-        })
+          "-unchecked"
+        )
+        
+        CrossVersion.partialVersion(scalaVersion.value) match {
+          case Some((3, _)) => 
+            commonOptions ++ Seq(
+              "-Wunused:imports",
+              "-Wvalue-discard",
+              "-Wshadow:all"
+            )
+          case Some((2, n)) if n >= 13 => 
+            commonOptions ++ Seq(
+              "-Xsource:3",
+              "-Ywarn-dead-code",
+              "-Ywarn-numeric-widen",
+              "-Ywarn-value-discard",
+              "-Xlint"
+            )
+          case _ => 
+            commonOptions ++ Seq(
+              "-Yno-adapted-args",
+              "-Ywarn-unused-import",
+              "-Xfuture",
+              "-Ywarn-dead-code",
+              "-Ywarn-numeric-widen",
+              "-Ywarn-value-discard",
+              "-Xlint"
+            )
+        }
       },
       Test / scalacOptions += "-Yrangepos"
     )

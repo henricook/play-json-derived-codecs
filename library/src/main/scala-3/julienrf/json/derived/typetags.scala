@@ -3,7 +3,6 @@ package julienrf.json.derived
 import play.api.libs.json.*
 
 import scala.compiletime.summonInline
-import scala.quoted.{Expr, Quotes, Type}
 import scala.reflect.ClassTag
 
 trait TypeTagOWrites {
@@ -89,7 +88,12 @@ object TypeTag {
 
   object ShortClassName {
     given fromClassTag[A](using ct: ClassTag[A]): ShortClassName[A] with {
-      def value: String = ct.runtimeClass.getSimpleName.stripSuffix("$")
+      def value: String = {
+        val name = ct.runtimeClass.getSimpleName
+        // Remove Scala.js mangling suffixes like $, $1, $2, etc.
+        val dollarIndex = name.indexOf('$')
+        if (dollarIndex >= 0) name.substring(0, dollarIndex) else name
+      }
     }
   }
 
@@ -98,7 +102,15 @@ object TypeTag {
 
   object ShortClassNameSnakeCase {
     given fromClassTag[A](using ct: ClassTag[A]): ShortClassNameSnakeCase[A] with {
-      def value: String = play.api.libs.json.JsonNaming.SnakeCase.apply(ct.runtimeClass.getSimpleName)
+      def value: String = {
+        val name = ct.runtimeClass.getSimpleName
+        // Remove Scala.js mangling suffixes like $, $1, $2, etc.
+        val cleanName = {
+          val dollarIndex = name.indexOf('$')
+          if (dollarIndex >= 0) name.substring(0, dollarIndex) else name
+        }
+        play.api.libs.json.JsonNaming.SnakeCase.apply(cleanName)
+      }
     }
   }
 

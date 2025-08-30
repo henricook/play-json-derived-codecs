@@ -23,7 +23,7 @@ object DerivedReads {
 
   private inline def summonReads[T]: Reads[T] = summonInline[Reads[T]]
 
-  private inline def summonAllReads[T <: Tuple]: List[(Reads[_], Boolean)] =
+  private inline def summonAllReads[T <: Tuple]: List[(Reads[?], Boolean)] =
     inline erasedValue[T] match
       case _: EmptyTuple => Nil
       case _: (Option[s] *: ts) =>
@@ -31,7 +31,7 @@ object DerivedReads {
       case _: (s *: ts) =>
         (summonReads[s], false) :: summonAllReads[ts]
 
-  private inline def summonAllTypes[T <: Tuple]: List[_] =
+  private inline def summonAllTypes[T <: Tuple]: List[?] =
     inline erasedValue[T] match
       case _: EmptyTuple => Nil
       case _: (s *: ts) => erasedValue[s] :: summonAllTypes[ts]

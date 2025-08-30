@@ -58,7 +58,7 @@ trait DerivedOWritesInstances {
   private inline def summonWrites[T]: Writes[T] = summonInline[Writes[T]]
 
 
-  private inline def summonAllWritesAndTypeTags[T <: Tuple, TT[P] <: TypeTag[P]](tagOWrites: TypeTagOWrites, adapter: NameAdapter): List[(Writes[_], String)] =
+  private inline def summonAllWritesAndTypeTags[T <: Tuple, TT[P] <: TypeTag[P]](tagOWrites: TypeTagOWrites, adapter: NameAdapter): List[(Writes[?], String)] =
     inline erasedValue[T] match
       case _: EmptyTuple => Nil
       case _: (hh *: ts) =>
@@ -71,7 +71,7 @@ trait DerivedOWritesInstances {
         (headWrite, headTagType) :: summonAllWritesAndTypeTags[ts, TT](tagOWrites, adapter)
 
 
-  private inline def summonAllWrites[T <: Tuple]: List[Writes[_]] =
+  private inline def summonAllWrites[T <: Tuple]: List[Writes[?]] =
     inline erasedValue[T] match
       case _: EmptyTuple => Nil
       case _: (hh *: ts) => summonWrites[hh] :: summonAllWrites[ts]

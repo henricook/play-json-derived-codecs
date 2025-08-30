@@ -37,7 +37,7 @@ object NameAdapter {
       val builder = new StringBuilder
       s foreach {
         case c if Character.isUpperCase(c) && builder.nonEmpty =>
-          builder append "_" append (Character toLowerCase c)
+          builder append "_" append Character.toLowerCase(c)
         case c => builder append c
       }
       builder.toString
